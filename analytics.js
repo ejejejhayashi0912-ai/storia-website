@@ -16,9 +16,22 @@
   const script=document.createElement('script')
   script.async=true;script.src='https://www.googletagmanager.com/gtag/js?id=G-7214Y07RSH';document.head.append(script)
  }
+ function source(){
+  let host=''
+  try{host=new URL(document.referrer).hostname.toLowerCase()}catch{}
+  const matches=d=>host===d||host.endsWith('.'+d)
+  if(matches('storia-inc.co.jp'))return ''
+  const tag=(new URLSearchParams(location.search).get('utm_source')||'').toLowerCase()
+  if(tag==='chatgpt.com')return 'chat_tag'
+  const domains={'chatgpt.com':'chat','chat.openai.com':'chat','gemini.google.com':'gemini','perplexity.ai':'perplex','claude.ai':'claude','copilot.microsoft.com':'copilot','google.com':'google','google.co.jp':'google','bing.com':'bing','search.yahoo.co.jp':'yahoo'}
+  for(const d in domains)if(matches(d))return domains[d]
+  return ''
+ }
  const event=metric=>{
   if(!/^[a-z][a-z0-9-]{0,64}$/.test(page))return
-  fetch('https://form.storia-inc.co.jp/wp-admin/admin-post.php',{method:'POST',mode:'no-cors',credentials:'omit',referrerPolicy:'strict-origin',keepalive:true,body:new URLSearchParams({action:'storia_count',page,metric})}).catch(()=>{})
+  const payload={action:'storia_count',page,metric}
+  if(metric==='pv')payload.source=source()
+  fetch('https://form.storia-inc.co.jp/wp-admin/admin-post.php',{method:'POST',mode:'no-cors',credentials:'omit',referrerPolicy:'strict-origin',keepalive:true,body:new URLSearchParams(payload)}).catch(()=>{})
   if(ga&&metric!=='pv')gtag('event','storia_'+metric,{content_id:page})
  }
  if(article)put(sessionStorage,key,page+'|'+Date.now())
@@ -40,7 +53,7 @@
  }
  const banner=document.createElement('aside')
  banner.className='st-permission'
- banner.innerHTML='<p>サイト改善のため、ページ別の閲覧・操作回数を集計しています。Google アナリティクスによるCookieを使った分析にもご協力いただけますか？ <a href="https://policies.google.com/technologies/partner-sites?hl=ja" target="_blank" rel="noopener">詳細</a></p><button type="button" value="off">許可しない</button><button type="button" value="on">許可する</button>'
+ banner.innerHTML='<p>サイト改善のため、ページ別の閲覧・操作回数と検索・AIサービス別の流入数を集計しています。Google アナリティクスによるCookieを使った分析にもご協力いただけますか？ <a href="https://policies.google.com/technologies/partner-sites?hl=ja" target="_blank" rel="noopener">詳細</a></p><button type="button" value="off">許可しない</button><button type="button" value="on">許可する</button>'
  document.body.append(banner)
  let pref=get(localStorage,'storia-analysis')
  banner.hidden=!!pref
